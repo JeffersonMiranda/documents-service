@@ -1,5 +1,6 @@
 import {
 	CreateBucketCommand,
+	GetObjectCommand,
 	HeadBucketCommand,
 	PutObjectCommand,
 	S3Client,
@@ -54,5 +55,23 @@ export async function uploadDocumentToS3(documentId: string, file: File) {
 	return {
 		bucket: BUCKET_NAME,
 		storageKey: key,
+	};
+}
+
+export async function getDocumentFromS3(bucket: string, storageKey: string) {
+	const response = await s3Client.send(
+		new GetObjectCommand({
+			Bucket: bucket,
+			Key: storageKey,
+		}),
+	);
+
+	if (!response.Body) {
+		throw new Error(`Empty S3 object body for key "${storageKey}"`);
+	}
+
+	return {
+		bytes: await response.Body.transformToByteArray(),
+		contentType: response.ContentType ?? "application/octet-stream",
 	};
 }

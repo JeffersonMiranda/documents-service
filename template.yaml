@@ -16,6 +16,37 @@ Globals:
         SQS_DOCUMENT_UPLOAD_QUEUE_URL: !Ref DocumentUploadQueue
 
 Resources:
+  DocumentUploadWorkerFunction:
+    Type: AWS::Serverless::Function
+    Properties:
+      FunctionName: document-upload-worker
+      CodeUri: .
+      Handler: document-upload.lambda.handler
+      Policies:
+        - S3ReadPolicy:
+            BucketName: !Ref DocumentsBucket
+      Events:
+        DocumentUploadEvent:
+          Type: SQS
+          Properties:
+            Queue: !GetAtt DocumentUploadQueue.Arn
+            BatchSize: 5
+            FunctionResponseTypes:
+              - ReportBatchItemFailures
+    Metadata:
+      BuildMethod: esbuild
+      BuildProperties:
+        Minify: false
+        Target: es2022
+        Sourcemap: true
+        Format: esm
+        OutExtension:
+          - .js=.mjs
+        EntryPoints:
+          - src/document-upload.lambda.ts
+        External:
+          - "@aws-sdk/*"
+
   DocumentsBucket:
     Type: AWS::S3::Bucket
     Properties:
