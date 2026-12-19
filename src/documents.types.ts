@@ -9,5 +9,7 @@ export type DocumentUploadJob = {
 	filename: string;
 	sizeInBytes: number;
 	format: string;
+	bucket: string;
+	storageKey: string;
 	requestedAt: string;
 };

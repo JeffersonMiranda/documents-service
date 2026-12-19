@@ -1,7 +1,8 @@
 import { Hono } from "hono";
+import { uploadDocumentToS3 } from "./config/s3";
+import { enqueueDocumentUpload } from "./config/sqs";
 import { extractDocumentMetadata } from "./documents.helpers";
 import { uploadDocumentsSchema } from "./documents.schemes";
-import { enqueueDocumentUpload } from "./sqs";
 
 const documents = new Hono();
 
@@ -21,10 +22,15 @@ documents.post("/", async (c) => {
 
 	const queuedDocuments = await Promise.all(
 		result.data.files.map(async (file) => {
+			const documentId = crypto.randomUUID();
 			const metadata = extractDocumentMetadata(file);
+			const { bucket, storageKey } = await uploadDocumentToS3(documentId, file);
+
 			const job = {
-				documentId: crypto.randomUUID(),
+				documentId,
 				...metadata,
+				bucket,
+				storageKey,
 				requestedAt: new Date().toISOString(),
 			};
 
