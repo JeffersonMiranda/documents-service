@@ -1,6 +1,6 @@
 import { desc } from "drizzle-orm";
 import { Hono } from "hono";
-import { uploadDocumentToS3 } from "./config/s3";
+import { getDocumentSignedUrl, uploadDocumentToS3 } from "./config/s3";
 import { enqueueDocumentUpload } from "./config/sqs";
 import { db } from "./db";
 import { documentsTable } from "./db/schema";
@@ -15,9 +15,18 @@ documents.get("/", async (c) => {
 		.from(documentsTable)
 		.orderBy(desc(documentsTable.createdAt));
 
+	const documentsWithThumbnails = await Promise.all(
+		allDocuments.map(async (doc) => ({
+			...doc,
+			thumbnailUrl: doc.thumbnailKey
+				? await getDocumentSignedUrl(doc.bucket, doc.thumbnailKey)
+				: null,
+		})),
+	);
+
 	return c.json({
-		count: allDocuments.length,
-		documents: allDocuments,
+		count: documentsWithThumbnails.length,
+		documents: documentsWithThumbnails,
 	});
 });
 

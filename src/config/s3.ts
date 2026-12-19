@@ -5,6 +5,7 @@ import {
 	PutObjectCommand,
 	S3Client,
 } from "@aws-sdk/client-s3";
+import { getSignedUrl } from "@aws-sdk/s3-request-presigner";
 
 const BUCKET_NAME = process.env.S3_DOCUMENTS_BUCKET ?? "documents-bucket";
 
@@ -74,4 +75,32 @@ export async function getDocumentFromS3(bucket: string, storageKey: string) {
 		bytes: await response.Body.transformToByteArray(),
 		contentType: response.ContentType ?? "application/octet-stream",
 	};
+}
+
+export async function uploadThumbnailToS3(
+	bucket: string,
+	documentId: string,
+	thumbnailBuffer: Buffer,
+) {
+	const thumbnailKey = `thumbnails/${documentId}.webp`;
+
+	await s3Client.send(
+		new PutObjectCommand({
+			Bucket: bucket,
+			Key: thumbnailKey,
+			Body: thumbnailBuffer,
+			ContentType: "image/webp",
+		}),
+	);
+
+	return thumbnailKey;
+}
+
+export async function getDocumentSignedUrl(bucket: string, key: string) {
+	const command = new GetObjectCommand({
+		Bucket: bucket,
+		Key: key,
+	});
+
+	return getSignedUrl(s3Client, command, { expiresIn: 900 });
 }

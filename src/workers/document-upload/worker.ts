@@ -1,8 +1,9 @@
 import type { SQSBatchResponse, SQSEvent } from "aws-lambda";
-import { getDocumentFromS3 } from "../../config/s3";
+import { getDocumentFromS3, uploadThumbnailToS3 } from "../../config/s3";
 import { db } from "../../db";
 import { documentsTable } from "../../db/schema";
 import type { DocumentUploadJob } from "../../documents.types";
+import { generateThumbnail } from "./thumbnail";
 
 export async function handler(event: SQSEvent): Promise<SQSBatchResponse> {
 	const batchItemFailures: SQSBatchResponse["batchItemFailures"] = [];
@@ -11,9 +12,18 @@ export async function handler(event: SQSEvent): Promise<SQSBatchResponse> {
 		try {
 			const job = JSON.parse(record.body) as DocumentUploadJob;
 
-			console.log("Worker initialized!");
-
 			const { bytes } = await getDocumentFromS3(job.bucket, job.storageKey);
+
+			let thumbnailKey: string | null = null;
+			const thumbnailBuffer = await generateThumbnail(bytes, job.format);
+
+			if (thumbnailBuffer) {
+				thumbnailKey = await uploadThumbnailToS3(
+					job.bucket,
+					job.documentId,
+					thumbnailBuffer,
+				);
+			}
 
 			await db
 				.insert(documentsTable)
@@ -24,12 +34,13 @@ export async function handler(event: SQSEvent): Promise<SQSBatchResponse> {
 					sizeInBytes: bytes.byteLength,
 					bucket: job.bucket,
 					storageKey: job.storageKey,
+					thumbnailKey,
 					status: "PROCESSED",
 				})
 				.onConflictDoNothing();
 
 			console.log(
-				`[Worker] Persisted document ${job.documentId} (${job.filename})`,
+				`[Worker] Persisted document ${job.documentId} (${job.filename}) (thumbnail: ${thumbnailKey ?? "none"})`,
 			);
 		} catch (error) {
 			console.error(`[Worker] Failed record ${record.messageId}:`, error);
