@@ -21,4 +21,25 @@ OutExtension = [".js=.mjs"]
 EntryPoints = ["src/index.ts"]
 External = ["@aws-sdk/*"]
 
+[function_build_definitions.2bfcdcf0-f83e-4383-8036-67f3cafc2acb]
+codeuri = "/Users/jeffersonmiranda/Documents/repos/personal/documents-service"
+runtime = "nodejs20.x"
+architecture = "x86_64"
+handler = "worker.handler"
+manifest_hash = ""
+packagetype = "Zip"
+functions = ["DocumentUploadWorkerFunction"]
+
+[function_build_definitions.2bfcdcf0-f83e-4383-8036-67f3cafc2acb.metadata]
+BuildMethod = "esbuild"
+
+[function_build_definitions.2bfcdcf0-f83e-4383-8036-67f3cafc2acb.metadata.BuildProperties]
+Minify = false
+Target = "es2022"
+Sourcemap = true
+Format = "esm"
+OutExtension = [".js=.mjs"]
+EntryPoints = ["src/workers/document-upload/worker.ts"]
+External = ["@aws-sdk/*"]
+
 [layer_build_definitions]
