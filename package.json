@@ -5,20 +5,26 @@
     "build": "sam build",
     "deploy:local": "lstk sam build && lstk sam deploy --stack-name documents-service --resolve-s3 --no-confirm-changeset --no-fail-on-empty-changeset",
     "deploy:prod": "sam build && sam deploy --stack-name documents-service --resolve-s3 --guided",
-    "logs:api": "lstk sam logs -n DocumentsApiFunction --stack-name documents-service --tail"
+    "logs:api": "lstk sam logs -n DocumentsApiFunction --stack-name documents-service --tail",
+    "db:push": "drizzle-kit push",
+    "db:generate": "drizzle-kit generate",
+    "db:migrate": "drizzle-kit migrate"
   },
   "devDependencies": {
     "@biomejs/biome": "2.6.11",
     "@hono/cli": "^1.0.0",
     "@types/aws-lambda": "^8.10.165",
     "@types/node": "^26.1.1",
+    "drizzle-kit": "^0.31.11",
     "esbuild": "^0.28.1"
   },
   "dependencies": {
     "@aws-sdk/client-s3": "^3.1193.0",
     "@aws-sdk/client-sqs": "^3.1193.0",
     "@hono/aws-lambda": "^1.0.1",
+    "drizzle-orm": "^0.45.4",
     "hono": "^5.0.0",
+    "postgres": "^4.3.0",
     "zod": "^4.6.7"
   }
 }

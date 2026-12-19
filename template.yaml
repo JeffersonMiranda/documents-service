@@ -2,6 +2,12 @@ AWSTemplateFormatVersion: "2010-09-09"
 Transform: AWS::Serverless-2016-10-31
 Description: Documents Service - Hono API + S3 + SQS
 
+Parameters:
+  DatabaseUrl:
+    Type: String
+    Default: postgresql://postgres:postgres@host.docker.internal:5433/documents_db
+    NoEcho: true
+
 Globals:
   Function:
     Runtime: nodejs20.x
@@ -11,6 +17,7 @@ Globals:
       - x86_64
     Environment:
       Variables:
+        DATABASE_URL: !Ref DatabaseUrl
         S3_DOCUMENTS_BUCKET: !Ref DocumentsBucket
         SQS_DOCUMENT_UPLOAD_QUEUE: !GetAtt DocumentUploadQueue.QueueName
         SQS_DOCUMENT_UPLOAD_QUEUE_URL: !Ref DocumentUploadQueue
@@ -19,9 +26,8 @@ Resources:
   DocumentUploadWorkerFunction:
     Type: AWS::Serverless::Function
     Properties:
-      FunctionName: document-upload-worker
       CodeUri: .
-      Handler: document-upload.lambda.handler
+      Handler: worker.handler
       Policies:
         - S3ReadPolicy:
             BucketName: !Ref DocumentsBucket
@@ -43,7 +49,7 @@ Resources:
         OutExtension:
           - .js=.mjs
         EntryPoints:
-          - src/document-upload.lambda.ts
+          - src/workers/document-upload/worker.ts
         External:
           - "@aws-sdk/*"
 
@@ -75,7 +81,6 @@ Resources:
   DocumentsApiFunction:
     Type: AWS::Serverless::Function
     Properties:
-      FunctionName: documents-service
       CodeUri: .
       Handler: index.handler
       Policies:
