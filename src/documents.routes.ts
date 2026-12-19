@@ -1,10 +1,25 @@
+import { desc } from "drizzle-orm";
 import { Hono } from "hono";
 import { uploadDocumentToS3 } from "./config/s3";
 import { enqueueDocumentUpload } from "./config/sqs";
+import { db } from "./db";
+import { documentsTable } from "./db/schema";
 import { extractDocumentMetadata } from "./documents.helpers";
 import { uploadDocumentsSchema } from "./documents.schemes";
 
 const documents = new Hono();
+
+documents.get("/", async (c) => {
+	const allDocuments = await db
+		.select()
+		.from(documentsTable)
+		.orderBy(desc(documentsTable.createdAt));
+
+	return c.json({
+		count: allDocuments.length,
+		documents: allDocuments,
+	});
+});
 
 documents.post("/", async (c) => {
 	const body = await c.req.parseBody({ all: true });
