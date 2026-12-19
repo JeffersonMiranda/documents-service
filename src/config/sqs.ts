@@ -3,7 +3,7 @@ import {
 	SendMessageCommand,
 	SQSClient,
 } from "@aws-sdk/client-sqs";
-import type { DocumentUploadJob } from "./documents.types";
+import type { DocumentUploadJob } from "../documents.types";
 
 const QUEUE_NAME = "document-upload";
 
