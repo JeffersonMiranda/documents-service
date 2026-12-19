@@ -1,6 +1,7 @@
 import { Hono } from "hono";
 import { extractDocumentMetadata } from "./documents.helpers";
 import { uploadDocumentsSchema } from "./documents.schemes";
+import { enqueueDocumentUpload } from "./sqs";
 
 const documents = new Hono();
 
@@ -18,15 +19,29 @@ documents.post("/", async (c) => {
 		);
 	}
 
-	const extractedDocuments = result.data.files.map(extractDocumentMetadata);
+	const queuedDocuments = await Promise.all(
+		result.data.files.map(async (file) => {
+			const metadata = extractDocumentMetadata(file);
+			const job = {
+				documentId: crypto.randomUUID(),
+				...metadata,
+				requestedAt: new Date().toISOString(),
+			};
 
-	console.log("🚀 ~ extractedDocuments:", extractedDocuments);
+			await enqueueDocumentUpload(job);
 
-	return c.json({
-		message: "Files received",
-		count: extractedDocuments.length,
-		documents: extractedDocuments,
-	});
+			return job;
+		}),
+	);
+
+	return c.json(
+		{
+			message: "Documents queued for processing",
+			count: queuedDocuments.length,
+			documents: queuedDocuments,
+		},
+		202,
+	);
 });
 
 export default documents;
