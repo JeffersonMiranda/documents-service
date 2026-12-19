@@ -7,14 +7,19 @@ import {
 
 const BUCKET_NAME = process.env.S3_DOCUMENTS_BUCKET ?? "documents-bucket";
 
+const endpoint = process.env.LOCALSTACK_HOSTNAME
+	? `http://${process.env.LOCALSTACK_HOSTNAME}:4566`
+	: process.env.AWS_ENDPOINT_URL;
+
 export const s3Client = new S3Client({
 	region: process.env.AWS_REGION ?? "us-east-1",
-	endpoint: process.env.AWS_ENDPOINT_URL ?? "http://localhost:4566",
-	forcePathStyle: true,
-	credentials: {
-		accessKeyId: process.env.AWS_ACCESS_KEY_ID ?? "test",
-		secretAccessKey: process.env.AWS_SECRET_ACCESS_KEY ?? "test",
-	},
+	...(endpoint
+		? {
+				endpoint,
+				forcePathStyle: true,
+				credentials: { accessKeyId: "test", secretAccessKey: "test" },
+			}
+		: {}),
 });
 
 let bucketReady = false;
