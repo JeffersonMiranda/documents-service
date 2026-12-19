@@ -1,0 +1,89 @@
+AWSTemplateFormatVersion: "2010-09-09"
+Transform: AWS::Serverless-2016-10-31
+Description: Documents Service - Hono API + S3 + SQS
+
+Globals:
+  Function:
+    Runtime: nodejs20.x
+    Timeout: 30
+    MemorySize: 256
+    Architectures:
+      - x86_64
+    Environment:
+      Variables:
+        S3_DOCUMENTS_BUCKET: !Ref DocumentsBucket
+        SQS_DOCUMENT_UPLOAD_QUEUE: !GetAtt DocumentUploadQueue.QueueName
+        SQS_DOCUMENT_UPLOAD_QUEUE_URL: !Ref DocumentUploadQueue
+
+Resources:
+  DocumentsBucket:
+    Type: AWS::S3::Bucket
+    Properties:
+      BucketName: documents-bucket
+
+  DocumentUploadQueue:
+    Type: AWS::SQS::Queue
+    Properties:
+      QueueName: document-upload
+      VisibilityTimeout: 30
+
+  DocumentsApi:
+    Type: AWS::Serverless::Api
+    Properties:
+      StageName: local
+      BinaryMediaTypes:
+        - multipart/form-data
+        - application/octet-stream
+        - application/pdf
+        - image/*
+      Cors:
+        AllowMethods: "'GET,POST,PUT,DELETE,OPTIONS'"
+        AllowHeaders: "'Content-Type,Authorization'"
+        AllowOrigin: "'*'"
+
+  DocumentsApiFunction:
+    Type: AWS::Serverless::Function
+    Properties:
+      FunctionName: documents-service
+      CodeUri: .
+      Handler: index.handler
+      Policies:
+        - S3WritePolicy:
+            BucketName: !Ref DocumentsBucket
+        - SQSSendMessagePolicy:
+            QueueName: !GetAtt DocumentUploadQueue.QueueName
+      Events:
+        RootProxy:
+          Type: Api
+          Properties:
+            RestApiId: !Ref DocumentsApi
+            Path: /
+            Method: ANY
+        WildcardProxy:
+          Type: Api
+          Properties:
+            RestApiId: !Ref DocumentsApi
+            Path: /{proxy+}
+            Method: ANY
+    Metadata:
+      BuildMethod: esbuild
+      BuildProperties:
+        Minify: false
+        Target: es2022
+        Sourcemap: true
+        Format: esm
+        OutExtension:
+          - .js=.mjs
+        EntryPoints:
+          - src/index.ts
+        External:
+          - "@aws-sdk/*"
+
+Outputs:
+  ApiUrl:
+    Description: URL do API Gateway
+    Value: !Sub "http://${DocumentsApi}.execute-api.localhost.localstack.cloud:4566/local"
+  DocumentsBucketName:
+    Value: !Ref DocumentsBucket
+  DocumentUploadQueueUrl:
+    Value: !Ref DocumentUploadQueue
