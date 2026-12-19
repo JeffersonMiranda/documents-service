@@ -68,6 +68,8 @@ Resources:
     Type: AWS::Serverless::Api
     Properties:
       StageName: local
+      Tags:
+        _custom_id_: documents-api
       BinaryMediaTypes:
         - multipart/form-data
         - application/octet-stream
