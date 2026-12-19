@@ -31,6 +31,8 @@ Resources:
       Policies:
         - S3ReadPolicy:
             BucketName: !Ref DocumentsBucket
+        - S3WritePolicy:
+            BucketName: !Ref DocumentsBucket
       Events:
         DocumentUploadEvent:
           Type: SQS
@@ -52,6 +54,8 @@ Resources:
           - src/workers/document-upload/worker.ts
         External:
           - "@aws-sdk/*"
+          - sharp
+          - "@napi-rs/canvas"
 
   DocumentsBucket:
     Type: AWS::S3::Bucket
