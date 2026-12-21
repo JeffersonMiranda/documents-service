@@ -15,7 +15,8 @@
     "deploy:local": "lstk sam build && lstk sam deploy --stack-name documents-service --resolve-s3 --no-confirm-changeset --no-fail-on-empty-changeset",
     "deploy:prod": "sam build && sam deploy --stack-name documents-service --resolve-s3 --guided",
     "logs:api": "lstk sam logs -n DocumentsApiFunction --stack-name documents-service --tail",
-    "logs:worker": "lstk sam logs -n DocumentUploadWorkerFunction --stack-name documents-service --tail"
+    "logs:worker": "lstk sam logs -n DocumentUploadWorkerFunction --stack-name documents-service --tail",
+    "typecheck": "tsc --noEmit"
   },
   "devDependencies": {
     "@biomejs/biome": "2.6.11",
@@ -23,7 +24,8 @@
     "@types/aws-lambda": "^8.10.165",
     "@types/node": "^26.1.1",
     "drizzle-kit": "^0.31.11",
-    "esbuild": "^0.28.1"
+    "esbuild": "^0.28.1",
+    "typescript": "^7.1.2"
   },
   "dependencies": {
     "@aws-sdk/client-s3": "^3.1193.0",
