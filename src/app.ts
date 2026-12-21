@@ -1,8 +1,8 @@
-import { Hono } from "hono";
+import { OpenAPIHono } from "@hono/zod-openapi";
 import { cors } from "hono/cors";
 import routes from "./routes";
 
-const app = new Hono();
+const app = new OpenAPIHono().basePath("local");
 
 app.use(
 	"*",
@@ -13,10 +13,14 @@ app.use(
 	}),
 );
 
-app.get("/", (c) => {
-	return c.text("Hello Hono!");
-});
-
 app.route("/", routes);
+
+app.doc("/doc", {
+	openapi: "3.0.0",
+	info: {
+		version: "1.0.0",
+		title: "Documents Service API",
+	},
+});
 
 export default app;

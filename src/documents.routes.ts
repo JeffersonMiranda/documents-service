@@ -1,36 +1,93 @@
+import { createRoute, OpenAPIHono, z } from "@hono/zod-openapi";
 import { desc } from "drizzle-orm";
-import { Hono } from "hono";
 import { getDocumentSignedUrl, uploadDocumentToS3 } from "./config/s3";
 import { enqueueDocumentUpload } from "./config/sqs";
 import { db } from "./db";
 import { documentsTable } from "./db/schema";
 import { extractDocumentMetadata } from "./documents.helpers";
-import { uploadDocumentsSchema } from "./documents.schemes";
+import {
+	DocumentSchema,
+	UploadDcoumentsResponseSchema,
+	uploadDocumentsSchema,
+} from "./documents.schemes";
 
-const documents = new Hono();
+const documents = new OpenAPIHono();
 
-documents.get("/", async (c) => {
+const listDocumentsRoute = createRoute({
+	method: "get",
+	path: "/",
+	responses: {
+		200: {
+			description: "List of processed documents",
+			content: {
+				"application/json": {
+					schema: z.object({
+						count: z.number(),
+						documents: z.array(DocumentSchema),
+					}),
+				},
+			},
+		},
+	},
+});
+
+const uploadDocumentsRoute = createRoute({
+	method: "post",
+	path: "/",
+	request: {
+		body: {
+			content: {
+				"multipart/form-data": {
+					schema: z.object({
+						files: z.any(),
+					}),
+				},
+			},
+		},
+	},
+	responses: {
+		202: {
+			description: "Documents queued for processing",
+			content: {
+				"application/json": {
+					schema: UploadDcoumentsResponseSchema,
+				},
+			},
+		},
+		400: {
+			description: "Invalid payload",
+			content: {
+				"application/json": {
+					schema: z.object({
+						message: z.string(),
+						errors: z.record(z.string(), z.array(z.string()).optional()),
+					}),
+				},
+			},
+		},
+	},
+});
+
+documents.openapi(listDocumentsRoute, async (c) => {
 	const allDocuments = await db
 		.select()
 		.from(documentsTable)
 		.orderBy(desc(documentsTable.createdAt));
 
-	const documentsWithThumbnails = await Promise.all(
+	const items = await Promise.all(
 		allDocuments.map(async (doc) => ({
 			...doc,
+			createdAt: doc.createdAt.toISOString(),
 			thumbnailUrl: doc.thumbnailKey
 				? await getDocumentSignedUrl(doc.bucket, doc.thumbnailKey)
 				: null,
 		})),
 	);
 
-	return c.json({
-		count: documentsWithThumbnails.length,
-		documents: documentsWithThumbnails,
-	});
+	return c.json({ count: items.length, documents: items }, 200);
 });
 
-documents.post("/", async (c) => {
+documents.openapi(uploadDocumentsRoute, async (c) => {
 	const body = await c.req.parseBody({ all: true });
 	const result = uploadDocumentsSchema.safeParse(body);
 
@@ -66,7 +123,7 @@ documents.post("/", async (c) => {
 
 	return c.json(
 		{
-			message: "Documents queued for processing",
+			message: "Documents queued fro processing",
 			count: queuedDocuments.length,
 			documents: queuedDocuments,
 		},

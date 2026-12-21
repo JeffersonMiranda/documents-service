@@ -1,4 +1,4 @@
-import { z } from "zod";
+import { z } from "@hono/zod-openapi";
 
 const MAX_FILE_SIZE_BYTES = 2 * 1024 * 1024; // 2MB
 const MAX_FILES_PER_REQUEST = 5;
@@ -20,3 +20,49 @@ export const uploadDocumentsSchema = z.object({
 			`Maximum of ${MAX_FILES_PER_REQUEST} files per request`,
 		),
 });
+
+export const DocumentSchema = z.object({
+	id: z.uuid().openapi({ example: "550e8400-e29b-41d4-a716-446655440000" }),
+	filename: z.string().openapi({ example: "contrato.pdf" }),
+	format: z.string().openapi({ example: "application/pdf" }),
+	sizeInBytes: z.number().openapi({ example: "145020" }),
+	bucket: z.string().openapi({ example: "documents-bucket" }),
+	storageKey: z
+		.string()
+		.openapi({ example: "documents/550e8400/contrato.pdf" }),
+	thumbnailKey: z
+		.string()
+		.nullable()
+		.openapi({ example: "thumbnails/550e8400.webp" }),
+	thumbnailUrl: z.string().nullable(),
+	status: z.string().openapi({ example: "PROCESSED" }),
+	createdAt: z.string().openapi({ example: "2026-12-20T22:00:00.000Z" }),
+});
+
+export const QueuedDocumentSchema = DocumentSchema.pick({
+	filename: true,
+	format: true,
+	sizeInBytes: true,
+	bucket: true,
+	storageKey: true,
+})
+	.extend({
+		documentId: DocumentSchema.shape.id,
+		requestedAt: z.string().openapi({ example: "2026-12-20T22:00:00.000Z" }),
+	})
+	.openapi("QueuedDocument");
+
+export const ListDocumentsResponseSchema = z
+	.object({
+		count: z.number(),
+		documents: z.array(DocumentSchema),
+	})
+	.openapi("ListDocumentsResponse");
+
+export const UploadDcoumentsResponseSchema = z
+	.object({
+		message: z.string(),
+		count: z.number(),
+		documents: z.array(QueuedDocumentSchema),
+	})
+	.openapi("UploadDocumentsResponse");
