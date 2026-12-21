@@ -2,7 +2,7 @@ import { OpenAPIHono } from "@hono/zod-openapi";
 import { cors } from "hono/cors";
 import routes from "./routes";
 
-const app = new OpenAPIHono().basePath("local");
+const app = new OpenAPIHono().basePath("/local");
 
 app.use(
 	"*",

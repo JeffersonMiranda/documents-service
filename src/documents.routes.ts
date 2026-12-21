@@ -7,7 +7,7 @@ import { documentsTable } from "./db/schema";
 import { extractDocumentMetadata } from "./documents.helpers";
 import {
 	DocumentSchema,
-	UploadDcoumentsResponseSchema,
+	UploadDocumentsResponseSchema,
 	uploadDocumentsSchema,
 } from "./documents.schemes";
 
@@ -50,7 +50,7 @@ const uploadDocumentsRoute = createRoute({
 			description: "Documents queued for processing",
 			content: {
 				"application/json": {
-					schema: UploadDcoumentsResponseSchema,
+					schema: UploadDocumentsResponseSchema,
 				},
 			},
 		},
@@ -123,7 +123,7 @@ documents.openapi(uploadDocumentsRoute, async (c) => {
 
 	return c.json(
 		{
-			message: "Documents queued fro processing",
+			message: "Documents queued for processing",
 			count: queuedDocuments.length,
 			documents: queuedDocuments,
 		},
