@@ -1,5 +1,4 @@
-import sharp from "sharp";
-import { renderPageAsImage } from "unpdf";
+import { Jimp } from "jimp";
 
 const THUMBNAIL_WIDTH = 400;
 
@@ -7,26 +6,13 @@ export async function generateThumbnail(
 	bytes: Uint8Array,
 	format: string,
 ): Promise<Buffer | null> {
-	const normalized = format.toLowerCase();
-
-	if (normalized.startsWith("image/")) {
-		return sharp(bytes)
-			.resize({ width: THUMBNAIL_WIDTH, withoutEnlargement: true })
-			.webp({ quality: 80 })
-			.toBuffer();
+	if (!format.toLowerCase().startsWith("image/")) {
+		return null;
 	}
 
-	if (normalized === "application/pdf" || normalized === "pdf") {
-		const pageBuffer = await renderPageAsImage(bytes, 1, {
-			canvasImport: () => import("@napi-rs/canvas"),
-			scale: 1.5,
-		});
+	const image = await Jimp.read(Buffer.from(bytes));
 
-		return sharp(Buffer.from(pageBuffer))
-			.resize({ width: THUMBNAIL_WIDTH, withoutEnlargement: true })
-			.webp({ quality: 80 })
-			.toBuffer();
-	}
+	image.resize({ w: THUMBNAIL_WIDTH });
 
-	return null;
+	return image.getBuffer("image/jpeg", { quality: 80 });
 }

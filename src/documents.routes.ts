@@ -6,7 +6,7 @@ import { db } from "./db";
 import { documentsTable } from "./db/schema";
 import { extractDocumentMetadata } from "./documents.helpers";
 import {
-	DocumentSchema,
+	ListDocumentsResponseSchema,
 	UploadDocumentsResponseSchema,
 	uploadDocumentsSchema,
 } from "./documents.schemes";
@@ -21,10 +21,7 @@ const listDocumentsRoute = createRoute({
 			description: "List of processed documents",
 			content: {
 				"application/json": {
-					schema: z.object({
-						count: z.number(),
-						documents: z.array(DocumentSchema),
-					}),
+					schema: ListDocumentsResponseSchema,
 				},
 			},
 		},
@@ -78,6 +75,7 @@ documents.openapi(listDocumentsRoute, async (c) => {
 		allDocuments.map(async (doc) => ({
 			...doc,
 			createdAt: doc.createdAt.toISOString(),
+			fileUrl: await getDocumentSignedUrl(doc.bucket, doc.storageKey),
 			thumbnailUrl: doc.thumbnailKey
 				? await getDocumentSignedUrl(doc.bucket, doc.thumbnailKey)
 				: null,

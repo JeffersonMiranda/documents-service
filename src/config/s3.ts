@@ -89,7 +89,7 @@ export async function uploadThumbnailToS3(
 			Bucket: bucket,
 			Key: thumbnailKey,
 			Body: thumbnailBuffer,
-			ContentType: "image/webp",
+			ContentType: "image/jpeg",
 		}),
 	);
 

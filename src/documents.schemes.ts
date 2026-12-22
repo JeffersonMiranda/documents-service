@@ -36,6 +36,7 @@ export const DocumentSchema = z
 			.nullable()
 			.openapi({ example: "thumbnails/550e8400.webp" }),
 		thumbnailUrl: z.string().nullable(),
+		fileUrl: z.string().openapi({ example: "https://" }),
 		status: z.string().openapi({ example: "PROCESSED" }),
 		createdAt: z.string().openapi({ example: "2026-12-20T22:00:00.000Z" }),
 	})

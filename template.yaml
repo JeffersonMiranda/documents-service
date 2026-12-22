@@ -47,9 +47,7 @@ Resources:
         Minify: false
         Target: es2022
         Sourcemap: true
-        Format: esm
-        OutExtension:
-          - .js=.mjs
+        Format: cjs
         EntryPoints:
           - src/workers/document-upload/worker.ts
         External:
