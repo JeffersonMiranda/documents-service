@@ -7,6 +7,12 @@ Parameters:
     Type: String
     Default: postgresql://postgres:postgres@host.docker.internal:5433/documents_db
     NoEcho: true
+  S3Subdomain:
+    Type: String
+    Default: s3.localhost
+  LocalstackPort:
+    Type: String
+    Default: "4566"
 
 Globals:
   Function:
@@ -18,6 +24,7 @@ Globals:
     Environment:
       Variables:
         DATABASE_URL: !Ref DatabaseUrl
+        S3_ENDPOINT_URL: !Sub "http://${S3Subdomain}.localstack.cloud:${LocalstackPort}"
         S3_DOCUMENTS_BUCKET: !Ref DocumentsBucket
         SQS_DOCUMENT_UPLOAD_QUEUE: !GetAtt DocumentUploadQueue.QueueName
         SQS_DOCUMENT_UPLOAD_QUEUE_URL: !Ref DocumentUploadQueue
@@ -28,6 +35,7 @@ Resources:
     Properties:
       CodeUri: .
       Handler: worker.handler
+      MemorySize: 512
       Policies:
         - S3ReadPolicy:
             BucketName: !Ref DocumentsBucket
@@ -52,13 +60,21 @@ Resources:
           - src/workers/document-upload/worker.ts
         External:
           - "@aws-sdk/*"
-          - sharp
-          - "@napi-rs/canvas"
 
   DocumentsBucket:
     Type: AWS::S3::Bucket
     Properties:
       BucketName: documents-bucket
+      CorsConfiguration:
+        CorsRules:
+          - AllowedOrigins:
+              - "*"
+            AllowedMethods:
+              - GET
+              - HEAD
+            AllowedHeaders:
+              - "*"
+            MaxAge: 3600
 
   DocumentUploadQueue:
     Type: AWS::SQS::Queue
@@ -89,6 +105,8 @@ Resources:
       CodeUri: .
       Handler: index.handler
       Policies:
+        - S3ReadPolicy:
+            BucketName: !Ref DocumentsBucket
         - S3WritePolicy:
             BucketName: !Ref DocumentsBucket
         - SQSSendMessagePolicy:

@@ -9,15 +9,13 @@ import { getSignedUrl } from "@aws-sdk/s3-request-presigner";
 
 const BUCKET_NAME = process.env.S3_DOCUMENTS_BUCKET ?? "documents-bucket";
 
-const endpoint = process.env.LOCALSTACK_HOSTNAME
-	? `http://${process.env.LOCALSTACK_HOSTNAME}:4566`
-	: process.env.AWS_ENDPOINT_URL;
+const s3Endpoint = process.env.S3_ENDPOINT_URL || undefined;
 
 export const s3Client = new S3Client({
 	region: process.env.AWS_REGION ?? "us-east-1",
-	...(endpoint
+	...(s3Endpoint
 		? {
-				endpoint,
+				endpoint: s3Endpoint,
 				forcePathStyle: true,
 				credentials: { accessKeyId: "test", secretAccessKey: "test" },
 			}
@@ -82,7 +80,7 @@ export async function uploadThumbnailToS3(
 	documentId: string,
 	thumbnailBuffer: Buffer,
 ) {
-	const thumbnailKey = `thumbnails/${documentId}.webp`;
+	const thumbnailKey = `thumbnails/${documentId}.jpg`;
 
 	await s3Client.send(
 		new PutObjectCommand({

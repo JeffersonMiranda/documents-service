@@ -21,7 +21,7 @@ OutExtension = [".js=.mjs"]
 EntryPoints = ["src/index.ts"]
 External = ["@aws-sdk/*"]
 
-[function_build_definitions.6e9243b5-8a0c-47ac-ad96-d35fda7d4e2d]
+[function_build_definitions.98c4f402-bedc-4dd8-a413-4576b1388007]
 codeuri = "/Users/jeffersonmiranda/Documents/repos/personal/documents-service"
 runtime = "nodejs20.x"
 architecture = "x86_64"
@@ -30,15 +30,15 @@ manifest_hash = ""
 packagetype = "Zip"
 functions = ["DocumentUploadWorkerFunction"]
 
-[function_build_definitions.6e9243b5-8a0c-47ac-ad96-d35fda7d4e2d.metadata]
+[function_build_definitions.98c4f402-bedc-4dd8-a413-4576b1388007.metadata]
 BuildMethod = "esbuild"
 
-[function_build_definitions.6e9243b5-8a0c-47ac-ad96-d35fda7d4e2d.metadata.BuildProperties]
+[function_build_definitions.98c4f402-bedc-4dd8-a413-4576b1388007.metadata.BuildProperties]
 Minify = false
 Target = "es2022"
 Sourcemap = true
 Format = "cjs"
 EntryPoints = ["src/workers/document-upload/worker.ts"]
-External = ["@aws-sdk/*", "sharp", "@napi-rs/canvas"]
+External = ["@aws-sdk/*"]
 
 [layer_build_definitions]
