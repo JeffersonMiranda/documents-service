@@ -34,7 +34,7 @@ export async function publishDocumentUploadedEvents(jobs: DocumentUploadJob[]) {
 
 	if (response.FailedEntryCount && response.FailedEntryCount > 0) {
 		throw new Error(
-			`Failed to pulish ${response.FailedEntryCount} event(s) to EventBridge`,
+			`Failed to publish ${response.FailedEntryCount} event(s) to EventBridge`,
 		);
 	}
 }
