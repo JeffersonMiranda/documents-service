@@ -13,6 +13,7 @@ import {
 	ListDocumentsResponseSchema,
 	UploadDocumentsResponseSchema,
 	uploadDocumentsSchema,
+	ValidationErrorSchema,
 } from "./documents.schemes";
 
 const documents = new OpenAPIHono();
@@ -59,10 +60,7 @@ const uploadDocumentsRoute = createRoute({
 			description: "Invalid payload",
 			content: {
 				"application/json": {
-					schema: z.object({
-						message: z.string(),
-						errors: z.record(z.string(), z.array(z.string()).optional()),
-					}),
+					schema: ValidationErrorSchema,
 				},
 			},
 		},
@@ -88,7 +86,7 @@ const deleteDocumentRoute = createRoute({
 			description: "Document not found!",
 			content: {
 				"application/json": {
-					schema: z.object({ message: z.string() }),
+					schema: ValidationErrorSchema,
 				},
 			},
 		},

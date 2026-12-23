@@ -83,3 +83,10 @@ export const DocumentMetadataSchema = DocumentSchema.pick({
 	sizeInBytes: true,
 	format: true,
 });
+
+export const ValidationErrorSchema = z
+	.object({
+		message: z.string(),
+		errors: z.record(z.string(), z.array(z.string()).optional()),
+	})
+	.openapi("ValidationError");
