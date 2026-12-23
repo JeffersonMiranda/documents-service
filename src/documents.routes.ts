@@ -1,7 +1,11 @@
 import { createRoute, OpenAPIHono, z } from "@hono/zod-openapi";
-import { desc } from "drizzle-orm";
+import { desc, eq } from "drizzle-orm";
 import { publishDocumentUploadedEvents } from "./config/eventBridge";
-import { getDocumentSignedUrl, uploadDocumentToS3 } from "./config/s3";
+import {
+	deleteDocumentFromS3,
+	getDocumentSignedUrl,
+	uploadDocumentToS3,
+} from "./config/s3";
 import { db } from "./db";
 import { documentsTable } from "./db/schema";
 import { extractDocumentMetadata } from "./documents.helpers";
@@ -63,6 +67,54 @@ const uploadDocumentsRoute = createRoute({
 			},
 		},
 	},
+});
+
+const deleteDocumentRoute = createRoute({
+	method: "delete",
+	path: "/{id}",
+	request: {
+		params: z.object({
+			id: z.uuid().openapi({
+				param: { name: "id", in: "path" },
+				example: "550e8400-e29b-41d4-a716-446655440000",
+			}),
+		}),
+	},
+	responses: {
+		204: {
+			description: "Document excluded successfully!",
+		},
+		404: {
+			description: "Document not found!",
+			content: {
+				"application/json": {
+					schema: z.object({ message: z.string() }),
+				},
+			},
+		},
+	},
+});
+
+documents.openapi(deleteDocumentRoute, async (c) => {
+	const { id } = c.req.valid("param");
+
+	const [document] = await db
+		.select()
+		.from(documentsTable)
+		.where(eq(documentsTable.id, id));
+
+	if (!document) {
+		return c.json({ message: "Document not found" }, 404);
+	}
+
+	await deleteDocumentFromS3(document.bucket, [
+		document.storageKey,
+		document.thumbnailKey,
+	]);
+
+	await db.delete(documentsTable).where(eq(documentsTable.id, id));
+
+	return c.body(null, 204);
 });
 
 documents.openapi(listDocumentsRoute, async (c) => {

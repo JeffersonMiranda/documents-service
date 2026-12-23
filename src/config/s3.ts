@@ -1,5 +1,6 @@
 import {
 	CreateBucketCommand,
+	DeleteObjectsCommand,
 	GetObjectCommand,
 	HeadBucketCommand,
 	PutObjectCommand,
@@ -101,4 +102,24 @@ export async function getDocumentSignedUrl(bucket: string, key: string) {
 	});
 
 	return getSignedUrl(s3Client, command, { expiresIn: 900 });
+}
+
+export async function deleteDocumentFromS3(
+	bucket: string,
+	keys: (string | null | undefined)[],
+) {
+	const objects = keys
+		.filter((key): key is string => Boolean(key))
+		.map((Key) => ({ Key }));
+
+	if (objects.length === 0) {
+		return;
+	}
+
+	await s3Client.send(
+		new DeleteObjectsCommand({
+			Bucket: bucket,
+			Delete: { Objects: objects, Quiet: true },
+		}),
+	);
 }

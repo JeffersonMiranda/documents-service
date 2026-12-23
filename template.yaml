@@ -142,6 +142,8 @@ Resources:
       CodeUri: .
       Handler: index.handler
       Policies:
+        - S3CrudPolicy:
+            BucketName: !Ref DocumentsBucket
         - S3ReadPolicy:
             BucketName: !Ref DocumentsBucket
         - S3WritePolicy:
