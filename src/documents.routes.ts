@@ -120,7 +120,7 @@ documents.openapi(uploadDocumentsRoute, async (c) => {
 
 	return c.json(
 		{
-			message: "Documents queued for processing",
+			message: "Documents uploaded and events published for processing",
 			count: uploadDocuments.length,
 			documents: uploadDocuments,
 		},
