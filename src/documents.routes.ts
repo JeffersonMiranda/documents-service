@@ -2,7 +2,6 @@ import { createRoute, OpenAPIHono, z } from "@hono/zod-openapi";
 import { desc } from "drizzle-orm";
 import { publishDocumentUploadedEvents } from "./config/eventBridge";
 import { getDocumentSignedUrl, uploadDocumentToS3 } from "./config/s3";
-import { enqueueDocumentUpload } from "./config/sqs";
 import { db } from "./db";
 import { documentsTable } from "./db/schema";
 import { extractDocumentMetadata } from "./documents.helpers";
