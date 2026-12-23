@@ -30,6 +30,7 @@
     "typescript": "^7.1.2"
   },
   "dependencies": {
+    "@aws-sdk/client-eventbridge": "^3.1195.0",
     "@aws-sdk/client-s3": "^3.1193.0",
     "@aws-sdk/client-sqs": "^3.1193.0",
     "@aws-sdk/s3-request-presigner": "^3.1193.0",

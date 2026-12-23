@@ -1,5 +1,6 @@
 import { createRoute, OpenAPIHono, z } from "@hono/zod-openapi";
 import { desc } from "drizzle-orm";
+import { publishDocumentUploadedEvents } from "./config/eventBridge";
 import { getDocumentSignedUrl, uploadDocumentToS3 } from "./config/s3";
 import { enqueueDocumentUpload } from "./config/sqs";
 import { db } from "./db";
@@ -99,31 +100,29 @@ documents.openapi(uploadDocumentsRoute, async (c) => {
 		);
 	}
 
-	const queuedDocuments = await Promise.all(
+	const uploadDocuments = await Promise.all(
 		result.data.files.map(async (file) => {
 			const documentId = crypto.randomUUID();
 			const metadata = extractDocumentMetadata(file);
 			const { bucket, storageKey } = await uploadDocumentToS3(documentId, file);
 
-			const job = {
+			return {
 				documentId,
 				...metadata,
 				bucket,
 				storageKey,
 				requestedAt: new Date().toISOString(),
 			};
-
-			await enqueueDocumentUpload(job);
-
-			return job;
 		}),
 	);
+
+	await publishDocumentUploadedEvents(uploadDocuments);
 
 	return c.json(
 		{
 			message: "Documents queued for processing",
-			count: queuedDocuments.length,
-			documents: queuedDocuments,
+			count: uploadDocuments.length,
+			documents: uploadDocuments,
 		},
 		202,
 	);

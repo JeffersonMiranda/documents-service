@@ -28,8 +28,45 @@ Globals:
         S3_DOCUMENTS_BUCKET: !Ref DocumentsBucket
         SQS_DOCUMENT_UPLOAD_QUEUE: !GetAtt DocumentUploadQueue.QueueName
         SQS_DOCUMENT_UPLOAD_QUEUE_URL: !Ref DocumentUploadQueue
+        EVENT_BUS_NAME: !Ref DocumentsEventBus
 
 Resources:
+  DocumentsEventBus:
+    Type: AWS::Events::EventBus
+    Properties:
+      Name: documents-bus
+
+  DocumentUploadedToSqsRule:
+    Type: AWS::Events::Rule
+    Properties:
+      Name: route-document-uploaded-to-sqs
+      EventBusName: !Ref DocumentsEventBus
+      EventPattern:
+        source:
+          - documents.service
+        detail-type:
+          - DocumentUploaded
+      Targets:
+        - Arn: !GetAtt DocumentUploadQueue.Arn
+          Id: DocumentUploadQueueTarget
+
+  DocumentUploadQueuePolicy:
+    Type: AWS::SQS::QueuePolicy
+    Properties:
+      Queues:
+        - !Ref DocumentUploadQueue
+      PolicyDocument:
+        Version: "2012-10-17"
+        Statement:
+          - Effect: Allow
+            Principal:
+              Service: https://amazonaws.com
+            Action: sqs:SendMessage
+            Resource: !GetAtt DocumentUploadQueue.Arn
+            Condition:
+              ArnEquals:
+                aws:SourceArn: !GetAtt DocumentUploadedToSqsRule.Arn
+
   DocumentUploadWorkerFunction:
     Type: AWS::Serverless::Function
     Properties:
@@ -111,6 +148,8 @@ Resources:
             BucketName: !Ref DocumentsBucket
         - SQSSendMessagePolicy:
             QueueName: !GetAtt DocumentUploadQueue.QueueName
+        - EventBridgePutEventsPolicy:
+            EventBusName: !Ref DocumentsEventBus
       Events:
         RootProxy:
           Type: Api

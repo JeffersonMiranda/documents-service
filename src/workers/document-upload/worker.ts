@@ -6,12 +6,22 @@ import { DocumentStatusSchema } from "../../documents.schemes";
 import type { DocumentUploadJob } from "../../documents.types";
 import { generateThumbnail } from "./thumbnail";
 
+type EventBridgeEnvelope<T> = {
+	"detail-type": string;
+	source: string;
+	detail: T;
+};
+
 export async function handler(event: SQSEvent): Promise<SQSBatchResponse> {
 	const batchItemFailures: SQSBatchResponse["batchItemFailures"] = [];
 
 	for (const record of event.Records) {
 		try {
-			const job = JSON.parse(record.body) as DocumentUploadJob;
+			const envelope = JSON.parse(
+				record.body,
+			) as EventBridgeEnvelope<DocumentUploadJob>;
+
+			const job = envelope.detail;
 
 			const { bytes } = await getDocumentFromS3(job.bucket, job.storageKey);
 
