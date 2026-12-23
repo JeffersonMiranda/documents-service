@@ -1,15 +1,8 @@
-export type DocumentMetadata = {
-	filename: string;
-	sizeInBytes: number;
-	format: string;
-};
+import type { z } from "@hono/zod-openapi";
+import type {
+	DocumentMetadataSchema,
+	QueuedDocumentSchema,
+} from "./documents.schemes";
 
-export type DocumentUploadJob = {
-	documentId: string;
-	filename: string;
-	sizeInBytes: number;
-	format: string;
-	bucket: string;
-	storageKey: string;
-	requestedAt: string;
-};
+export type DocumentMetadata = z.infer<typeof DocumentMetadataSchema>;
+export type DocumentUploadJob = z.infer<typeof QueuedDocumentSchema>;

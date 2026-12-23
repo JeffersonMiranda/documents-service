@@ -21,11 +21,19 @@ export const uploadDocumentsSchema = z.object({
 		),
 });
 
+export const DocumentFormatSchema = z
+	.enum(["application/pdf", "image/png", "image/jpeg", "text/csv"])
+	.openapi("DocumentFormat", { example: "application/pdf" });
+
+export const DocumentStatusSchema = z
+	.enum(["PROCESSING", "PROCESSED", "FAILED"])
+	.openapi("DocumentStatus", { example: "PROCESSED" });
+
 export const DocumentSchema = z
 	.object({
 		id: z.uuid().openapi({ example: "550e8400-e29b-41d4-a716-446655440000" }),
 		filename: z.string().openapi({ example: "contrato.pdf" }),
-		format: z.string().openapi({ example: "application/pdf" }),
+		format: DocumentFormatSchema,
 		sizeInBytes: z.number().openapi({ example: 145020 }),
 		bucket: z.string().openapi({ example: "documents-bucket" }),
 		storageKey: z
@@ -37,7 +45,7 @@ export const DocumentSchema = z
 			.openapi({ example: "thumbnails/550e8400.webp" }),
 		thumbnailUrl: z.string().nullable(),
 		fileUrl: z.string().openapi({ example: "https://" }),
-		status: z.string().openapi({ example: "PROCESSED" }),
+		status: DocumentStatusSchema,
 		createdAt: z.string().openapi({ example: "2026-12-20T22:00:00.000Z" }),
 	})
 	.openapi("Document");
@@ -69,3 +77,9 @@ export const UploadDocumentsResponseSchema = z
 		documents: z.array(QueuedDocumentSchema),
 	})
 	.openapi("UploadDocumentsResponse");
+
+export const DocumentMetadataSchema = DocumentSchema.pick({
+	filename: true,
+	sizeInBytes: true,
+	format: true,
+});

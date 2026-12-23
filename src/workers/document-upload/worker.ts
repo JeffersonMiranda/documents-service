@@ -2,6 +2,7 @@ import type { SQSBatchResponse, SQSEvent } from "aws-lambda";
 import { getDocumentFromS3, uploadThumbnailToS3 } from "../../config/s3";
 import { db } from "../../db";
 import { documentsTable } from "../../db/schema";
+import { DocumentStatusSchema } from "../../documents.schemes";
 import type { DocumentUploadJob } from "../../documents.types";
 import { generateThumbnail } from "./thumbnail";
 
@@ -35,7 +36,7 @@ export async function handler(event: SQSEvent): Promise<SQSBatchResponse> {
 					bucket: job.bucket,
 					storageKey: job.storageKey,
 					thumbnailKey,
-					status: "PROCESSED",
+					status: DocumentStatusSchema.enum.PROCESSED,
 				})
 				.onConflictDoNothing();
 
