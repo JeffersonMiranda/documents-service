@@ -17,6 +17,7 @@
     "deploy:prod": "sam build && sam deploy --stack-name documents-service --resolve-s3 --guided",
     "logs:api": "lstk sam logs -n DocumentsApiFunction --stack-name documents-service --tail | lnav",
     "logs:worker": "lstk sam logs -n DocumentUploadWorkerFunction --stack-name documents-service --tail",
+    "logs:all": "lstk sam logs --stack-name documents-service --tail | lnav",
     "typecheck": "tsc --noEmit"
   },
   "devDependencies": {
