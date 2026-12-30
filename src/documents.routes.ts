@@ -49,7 +49,7 @@ const uploadDocumentsRoute = createRoute({
 	},
 	responses: {
 		202: {
-			description: "Documents queued for processing",
+			description: "Documents uploaded and queued for processing",
 			content: {
 				"application/json": {
 					schema: UploadDocumentsResponseSchema,
@@ -57,7 +57,7 @@ const uploadDocumentsRoute = createRoute({
 			},
 		},
 		400: {
-			description: "Invalid payload",
+			description: "Invalid payload. Only PDF, DOC and DOCX files are allowed",
 			content: {
 				"application/json": {
 					schema: ValidationErrorSchema,
@@ -80,10 +80,10 @@ const deleteDocumentRoute = createRoute({
 	},
 	responses: {
 		204: {
-			description: "Document excluded successfully!",
+			description: "Document deleted successfully",
 		},
 		404: {
-			description: "Document not found!",
+			description: "Document not found",
 			content: {
 				"application/json": {
 					schema: ValidationErrorSchema,
@@ -142,7 +142,8 @@ documents.openapi(uploadDocumentsRoute, async (c) => {
 	if (!result.success) {
 		return c.json(
 			{
-				message: "Invalid upload payload",
+				message:
+					"Invalid upload payload. Only PDF, DOC and DOCX files are allowed",
 				errors: result.error.flatten().fieldErrors,
 			},
 			400,

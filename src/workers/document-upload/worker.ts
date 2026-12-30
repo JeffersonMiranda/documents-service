@@ -24,6 +24,7 @@ export async function handler(event: SQSEvent): Promise<SQSBatchResponse> {
 			const job = envelope.detail;
 
 			const { bytes } = await getDocumentFromS3(job.bucket, job.storageKey);
+			const sizeInBytes = bytes.byteLength;
 
 			let thumbnailKey: string | null = null;
 			const thumbnailBuffer = await generateThumbnail(bytes, job.format);
@@ -42,7 +43,7 @@ export async function handler(event: SQSEvent): Promise<SQSBatchResponse> {
 					id: job.documentId,
 					filename: job.filename,
 					format: job.format,
-					sizeInBytes: bytes.byteLength,
+					sizeInBytes,
 					bucket: job.bucket,
 					storageKey: job.storageKey,
 					thumbnailKey,

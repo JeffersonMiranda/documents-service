@@ -26,13 +26,6 @@ async function generateMissingThumbnails() {
 
 	for (const doc of pendingDocuments) {
 		try {
-			if (!doc.format.toLowerCase().startsWith("image/")) {
-				console.log(
-					`[SKIP] ${doc.filename} (${doc.format}) — file format without thumbnail`,
-				);
-				continue;
-			}
-
 			const { bytes } = await getDocumentFromS3(doc.bucket, doc.storageKey);
 			const thumbnailBuffer = await generateThumbnail(bytes, doc.format);
 

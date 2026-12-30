@@ -3,11 +3,26 @@ import { z } from "@hono/zod-openapi";
 const MAX_FILE_SIZE_BYTES = 2 * 1024 * 1024; // 2MB
 const MAX_FILES_PER_REQUEST = 5;
 
+export const ALLOWED_DOCUMENT_FORMATS = [
+	"application/pdf",
+	"application/msword",
+	"application/vnd.openxmlformats-officedocument.wordprocessingml.document",
+] as const;
+
+const ALLOWED_FORMATS_MESSAGE = "Only PDF, DOC and DOCX files are allowed";
+
 const fileSchema = z
 	.instanceof(File)
 	.refine(
 		(file) => file.size <= MAX_FILE_SIZE_BYTES,
 		"File must be smaller than 2MB",
+	)
+	.refine(
+		(file) =>
+			ALLOWED_DOCUMENT_FORMATS.includes(
+				file.type as (typeof ALLOWED_DOCUMENT_FORMATS)[number],
+			),
+		ALLOWED_FORMATS_MESSAGE,
 	);
 
 export const uploadDocumentsSchema = z.object({
@@ -22,7 +37,7 @@ export const uploadDocumentsSchema = z.object({
 });
 
 export const DocumentFormatSchema = z
-	.enum(["application/pdf", "image/png", "image/jpeg", "text/csv"])
+	.enum(ALLOWED_DOCUMENT_FORMATS)
 	.openapi("DocumentFormat", { example: "application/pdf" });
 
 export const DocumentStatusSchema = z
@@ -42,7 +57,7 @@ export const DocumentSchema = z
 		thumbnailKey: z
 			.string()
 			.nullable()
-			.openapi({ example: "thumbnails/550e8400.webp" }),
+			.openapi({ example: "thumbnails/550e8400.jpg" }),
 		thumbnailUrl: z.string().nullable(),
 		fileUrl: z.string().openapi({ example: "https://" }),
 		status: DocumentStatusSchema,

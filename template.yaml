@@ -97,6 +97,7 @@ Resources:
           - src/workers/document-upload/worker.ts
         External:
           - "@aws-sdk/*"
+          - "@napi-rs/canvas"
 
   DocumentsBucket:
     Type: AWS::S3::Bucket
@@ -130,7 +131,8 @@ Resources:
         - multipart/form-data
         - application/octet-stream
         - application/pdf
-        - image/*
+        - application/msword
+        - application/vnd.openxmlformats-officedocument.wordprocessingml.document
       Cors:
         AllowMethods: "'GET,POST,PUT,DELETE,OPTIONS'"
         AllowHeaders: "'Content-Type,Authorization'"
