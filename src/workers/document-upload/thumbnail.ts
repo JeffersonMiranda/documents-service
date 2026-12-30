@@ -40,10 +40,13 @@ async function generatePdfThumbnail(bytes: Uint8Array): Promise<Buffer> {
 	const viewport = page.getViewport({
 		scale: THUMBNAIL_WIDTH / baseViewport.width,
 	});
-	const canvas = createCanvas(
-		Math.ceil(viewport.width),
-		Math.ceil(viewport.height),
-	);
+	const canvasWidth = Math.ceil(viewport.width);
+	const canvasHeight = Math.min(Math.ceil(viewport.height), THUMBNAIL_WIDTH);
+	const canvas = createCanvas(canvasWidth, canvasHeight);
+	const context = canvas.getContext("2d");
+
+	context.fillStyle = "#ffffff";
+	context.fillRect(0, 0, canvasWidth, canvasHeight);
 
 	await page.render({
 		canvas: canvas as unknown as HTMLCanvasElement,
